@@ -1,0 +1,88 @@
+openapi: 3.0.3
+info:
+  title: Europe PMC RESTful API
+  description: Access biomedical literature abstracts and metadata from Europe PMC.
+  version: 1.0.0
+servers:
+  - url: https://www.ebi.ac.uk/europepmc/webservices/rest
+paths:
+  /search:
+    get:
+      summary: Search Europe PMC for articles and retrieve abstracts
+      description: Returns metadata and abstracts for articles matching the query.
+      parameters:
+        - name: query
+          in: query
+          required: true
+          description: Search query (e.g., keywords, author, journal)
+          schema:
+            type: string
+        - name: format
+          in: query
+          required: false
+          description: Response format (default is JSON)
+          schema:
+            type: string
+            enum: [json, xml]
+            default: json
+        - name: resultType
+          in: query
+          required: false
+          description: Type of results to return
+          schema:
+            type: string
+            enum: [core, lite]
+            default: core
+        - name: pageSize
+          in: query
+          required: false
+          description: Number of results per page (max 1000)
+          schema:
+            type: integer
+            default: 25
+        - name: cursorMark
+          in: query
+          required: false
+          description: Cursor for paginated results
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Successful response with article metadata and abstracts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  hitCount:
+                    type: integer
+                  request:
+                    type: object
+                  resultList:
+                    type: object
+                    properties:
+                      result:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            id:
+                              type: string
+                            title:
+                              type: string
+                            authorString:
+                              type: string
+                            journalTitle:
+                              type: string
+                            abstractText:
+                              type: string
+                            pubYear:
+                              type: string
+                            doi:
+                              type: string
+                            fullTextUrlList:
+                              type: object
+        '400':
+          description: Invalid query or parameters
+        '500':
+          description: Server error
